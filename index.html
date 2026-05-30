@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>纸雕艺术工作坊</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f0eb;color:#3a2e28;min-height:100vh}
+.header{background:linear-gradient(135deg,#8b4513,#a0522d,#cd853f);color:#fff;padding:24px 32px;display:flex;align-items:center;gap:16px}
+.header h1{font-size:24px;font-weight:700;letter-spacing:2px}
+.header .subtitle{font-size:13px;opacity:.85;margin-top:4px}
+.tabs{display:flex;background:#fff;border-bottom:2px solid #e8ddd3;padding:0 24px;gap:0;overflow-x:auto}
+.tab{padding:14px 22px;cursor:pointer;font-size:14px;border:none;background:none;color:#8b7355;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap}
+.tab:hover{color:#8b4513;background:#faf6f2}
+.tab.active{color:#8b4513;font-weight:600;border-bottom-color:#8b4513}
+.container{max-width:1100px;margin:24px auto;padding:0 24px}
+.panel{display:none}
+.panel.active{display:block}
+.card{background:#fff;border-radius:10px;padding:24px;margin-bottom:20px;box-shadow:0 2px 12px rgba(139,69,19,.08)}
+.card h2{font-size:17px;color:#5c3d2e;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid #f0e8df}
+.form-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;align-items:flex-end}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:12px;color:#8b7355;font-weight:500}
+.form-group input,.form-group select{padding:8px 12px;border:1px solid #ddd5c8;border-radius:6px;font-size:13px;outline:none;background:#faf8f5;color:#3a2e28;min-width:120px}
+.form-group input:focus,.form-group select:focus{border-color:#a0522d;box-shadow:0 0 0 2px rgba(160,82,45,.15)}
+.btn{padding:8px 18px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;transition:all .2s}
+.btn-primary{background:#8b4513;color:#fff}
+.btn-primary:hover{background:#a0522d}
+.btn-danger{background:#e74c3c;color:#fff;font-size:12px;padding:4px 10px}
+.btn-danger:hover{background:#c0392b}
+.btn-sm{padding:4px 12px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#faf6f2;color:#8b7355;font-weight:600;text-align:left;padding:10px 12px;border-bottom:2px solid #e8ddd3;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #f5f0eb}
+tr:hover td{background:#fdf9f5}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.badge-child{background:#ffeaa7;color:#856404}
+.badge-teen{background:#74b9ff;color:#0652dd}
+.badge-adult{background:#a29bfe;color:#4a3d8f}
+.badge-relief{background:#fab1a0;color:#6c2e1f}
+.badge-hollow{background:#81ecec;color:#00706a}
+.badge-solid{background:#dfe6e9;color:#2d3436}
+.badge-mixed{background:#fdcb6e;color:#7d5a00}
+.badge-excellent{background:#00b894;color:#fff}
+.badge-good{background:#0984e3;color:#fff}
+.badge-normal{background:#fdcb6e;color:#7d5a00}
+.badge-improve{background:#e17055;color:#fff}
+.badge-award{background:#00b894;color:#fff}
+.badge-no-award{background:#636e72;color:#fff}
+.badge-no-comp{background:#b2bec3;color:#2d3436}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.stat-card{background:linear-gradient(135deg,#fdf9f5,#fff);border:1px solid #e8ddd3;border-radius:10px;padding:20px}
+.stat-card h3{font-size:15px;color:#8b4513;margin-bottom:12px}
+.stat-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f5f0eb}
+.stat-item:last-child{border-bottom:none}
+.rank{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:12px;font-weight:700;color:#fff}
+.rank-1{background:#f39c12}
+.rank-2{background:#95a5a6}
+.rank-3{background:#cd7f32}
+.rank-n{background:#b2bec3;color:#2d3436}
+.empty-msg{text-align:center;padding:32px;color:#b2bec3;font-size:14px}
+.tech-select-group{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tech-btn{padding:6px 16px;border:2px solid #e8ddd3;border-radius:20px;background:#fff;color:#8b7355;cursor:pointer;font-size:13px;transition:all .2s}
+.tech-btn.active{border-color:#8b4513;background:#8b4513;color:#fff}
+.tech-btn:hover{border-color:#a0522d}
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <h1>🏮 纸雕艺术工作坊</h1>
+    <div class="subtitle">学员学习与作品管理工具</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-panel="students">学员档案</div>
+  <div class="tab" data-panel="courses">课程记录</div>
+  <div class="tab" data-panel="artworks">作品登记</div>
+  <div class="tab" data-panel="stats">数据统计</div>
+</div>
+
+<div class="container">
+
+<div class="panel active" id="panel-students">
+  <div class="card">
+    <h2>新增学员</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label>昵称</label>
+        <input id="s-nickname" placeholder="输入昵称">
+      </div>
+      <div class="form-group">
+        <label>年龄段</label>
+        <select id="s-age"><option>儿童</option><option>青少年</option><option>成人</option></select>
+      </div>
+      <div class="form-group">
+        <label>技法方向</label>
+        <select id="s-tech"><option>浮雕</option><option>镂空</option><option>立体</option><option>综合</option></select>
+      </div>
+      <button class="btn btn-primary" onclick="addStudent()">添加学员</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>学员列表</h2>
+    <div id="students-list"></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-courses">
+  <div class="card">
+    <h2>新增课程记录</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label>学员</label>
+        <select id="c-student"></select>
+      </div>
+      <div class="form-group">
+        <label>日期</label>
+        <input type="date" id="c-date">
+      </div>
+      <div class="form-group">
+        <label>课程主题</label>
+        <input id="c-topic" placeholder="输入主题">
+      </div>
+      <div class="form-group">
+        <label>时长(小时)</label>
+        <input type="number" id="c-hours" min="0.5" step="0.5" value="2" style="min-width:80px">
+      </div>
+      <div class="form-group">
+        <label>教师评价</label>
+        <select id="c-eval"><option>优秀</option><option>良好</option><option>一般</option><option>需改进</option></select>
+      </div>
+      <button class="btn btn-primary" onclick="addCourse()">添加记录</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>课程记录列表</h2>
+    <div id="courses-list"></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-artworks">
+  <div class="card">
+    <h2>新增作品</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label>学员</label>
+        <select id="a-student"></select>
+      </div>
+      <div class="form-group">
+        <label>作品名</label>
+        <input id="a-title" placeholder="输入作品名">
+      </div>
+      <div class="form-group">
+        <label>完成日期</label>
+        <input type="date" id="a-date">
+      </div>
+      <div class="form-group">
+        <label>使用技法</label>
+        <select id="a-tech"><option>浮雕</option><option>镂空</option><option>立体</option><option>综合</option></select>
+      </div>
+      <div class="form-group">
+        <label>参赛情况</label>
+        <select id="a-comp"><option>未参赛</option><option>获奖</option><option>未获奖</option></select>
+      </div>
+      <button class="btn btn-primary" onclick="addArtwork()">登记作品</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>作品列表</h2>
+    <div id="artworks-list"></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-stats">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <h3>🏆 本月完成作品 Top5</h3>
+      <div id="top5-list"></div>
+    </div>
+    <div class="stat-card">
+      <h3>📊 技法方向平均课时</h3>
+      <div class="tech-select-group" id="tech-btns"></div>
+      <div id="avg-hours-result"></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+var AGE_MAP={'儿童':'child','青少年':'teen','成人':'adult'};
+var TECH_MAP={'浮雕':'relief','镂空':'hollow','立体':'solid','综合':'mixed'};
+var EVAL_MAP={'优秀':'excellent','良好':'good','一般':'normal','需改进':'improve'};
+var COMP_MAP={'未参赛':'no-comp','获奖':'award','未获奖':'no-award'};
+
+function api(method,path,body){
+  var opts={method:method,headers:{'Content-Type':'application/json'}};
+  if(body)opts.body=JSON.stringify(body);
+  return fetch(path,opts).then(function(r){return r.json()});
+}
+
+function badge(val,map){
+  return '<span class="badge badge-'+(map[val]||'')+'">'+val+'</span>';
+}
+
+function rankBadge(i){
+  if(i<3)return '<span class="rank rank-'+(i+1)+'">'+(i+1)+'</span>';
+  return '<span class="rank rank-n">'+(i+1)+'</span>';
+}
+
+function emptyMsg(msg){
+  return '<div class="empty-msg">'+msg+'</div>';
+}
+
+function loadStudents(){
+  api('GET','/api/students').then(function(data){
+    var html='';
+    if(!data.length){html=emptyMsg('暂无学员，请先添加');}
+    else{
+      html='<table><tr><th>ID</th><th>昵称</th><th>年龄段</th><th>技法方向</th><th>操作</th></tr>';
+      data.forEach(function(s){
+        html+='<tr><td>'+s.id+'</td><td>'+s.nickname+'</td><td>'+badge(s.age_group,AGE_MAP)+'</td><td>'+badge(s.technique,TECH_MAP)+'</td><td><button class="btn btn-danger btn-sm" onclick="delStudent('+s.id+')">删除</button></td></tr>';
+      });
+      html+='</table>';
+    }
+    document.getElementById('students-list').innerHTML=html;
+    updateStudentSelects(data);
+  });
+}
+
+function updateStudentSelects(students){
+  var opts='<option value="">-- 选择学员 --</option>';
+  students.forEach(function(s){
+    opts+='<option value="'+s.id+'">'+s.nickname+' ('+s.age_group+'/'+s.technique+')</option>';
+  });
+  document.getElementById('c-student').innerHTML=opts;
+  document.getElementById('a-student').innerHTML=opts;
+}
+
+function addStudent(){
+  var nick=document.getElementById('s-nickname').value.trim();
+  if(!nick){alert('请输入昵称');return;}
+  api('POST','/api/students',{nickname:nick,age_group:document.getElementById('s-age').value,technique:document.getElementById('s-tech').value}).then(function(){
+    document.getElementById('s-nickname').value='';
+    loadStudents();
+  });
+}
+
+function delStudent(id){
+  if(!confirm('确定删除该学员？相关课程和作品也会被删除。'))return;
+  api('DELETE','/api/students/'+id).then(function(){loadStudents();});
+}
+
+function loadCourses(){
+  api('GET','/api/courses').then(function(data){
+    var html='';
+    if(!data.length){html=emptyMsg('暂无课程记录');}
+    else{
+      html='<table><tr><th>学员</th><th>日期</th><th>主题</th><th>时长</th><th>评价</th><th>操作</th></tr>';
+      data.forEach(function(c){
+        html+='<tr><td>'+c.student_name+'</td><td>'+c.course_date+'</td><td>'+c.topic+'</td><td>'+c.duration_hours+'h</td><td>'+badge(c.evaluation,EVAL_MAP)+'</td><td><button class="btn btn-danger btn-sm" onclick="delCourse('+c.id+')">删除</button></td></tr>';
+      });
+      html+='</table>';
+    }
+    document.getElementById('courses-list').innerHTML=html;
+  });
+}
+
+function addCourse(){
+  var sid=document.getElementById('c-student').value;
+  if(!sid){alert('请选择学员');return;}
+  var topic=document.getElementById('c-topic').value.trim();
+  if(!topic){alert('请输入课程主题');return;}
+  api('POST','/api/courses',{
+    student_id:parseInt(sid),
+    course_date:document.getElementById('c-date').value,
+    topic:topic,
+    duration_hours:parseFloat(document.getElementById('c-hours').value),
+    evaluation:document.getElementById('c-eval').value
+  }).then(function(){
+    document.getElementById('c-topic').value='';
+    loadCourses();
+  });
+}
+
+function delCourse(id){
+  if(!confirm('确定删除该课程记录？'))return;
+  api('DELETE','/api/courses/'+id).then(function(){loadCourses();});
+}
+
+function loadArtworks(){
+  api('GET','/api/artworks').then(function(data){
+    var html='';
+    if(!data.length){html=emptyMsg('暂无作品登记');}
+    else{
+      html='<table><tr><th>学员</th><th>作品名</th><th>完成日期</th><th>技法</th><th>参赛情况</th><th>操作</th></tr>';
+      data.forEach(function(a){
+        html+='<tr><td>'+a.student_name+'</td><td>'+a.title+'</td><td>'+a.completed_date+'</td><td>'+badge(a.technique,TECH_MAP)+'</td><td>'+badge(a.competition,COMP_MAP)+'</td><td><button class="btn btn-danger btn-sm" onclick="delArtwork('+a.id+')">删除</button></td></tr>';
+      });
+      html+='</table>';
+    }
+    document.getElementById('artworks-list').innerHTML=html;
+  });
+}
+
+function addArtwork(){
+  var sid=document.getElementById('a-student').value;
+  if(!sid){alert('请选择学员');return;}
+  var title=document.getElementById('a-title').value.trim();
+  if(!title){alert('请输入作品名');return;}
+  api('POST','/api/artworks',{
+    student_id:parseInt(sid),
+    title:title,
+    completed_date:document.getElementById('a-date').value,
+    technique:document.getElementById('a-tech').value,
+    competition:document.getElementById('a-comp').value
+  }).then(function(){
+    document.getElementById('a-title').value='';
+    loadArtworks();
+  });
+}
+
+function delArtwork(id){
+  if(!confirm('确定删除该作品记录？'))return;
+  api('DELETE','/api/artworks/'+id).then(function(){loadArtworks();});
+}
+
+function loadTop5(){
+  api('GET','/api/stats/top5').then(function(data){
+    var html='';
+    if(!data.length){html=emptyMsg('本月暂无完成作品');}
+    else{
+      data.forEach(function(s,i){
+        html+='<div class="stat-item"><span>'+rankBadge(i)+' '+s.nickname+' '+badge(s.technique,TECH_MAP)+'</span><span><strong>'+s.cnt+'</strong> 件</span></div>';
+      });
+    }
+    document.getElementById('top5-list').innerHTML=html;
+  });
+}
+
+var currentTech='综合';
+function loadAvgHours(tech){
+  currentTech=tech||currentTech;
+  api('GET','/api/stats/avg-hours?technique='+encodeURIComponent(currentTech)).then(function(data){
+    var html;
+    if(data.message){
+      html='<div style="text-align:center;padding:20px;color:#b2bec3;font-size:14px">'+data.message+'</div>';
+    }else{
+      html='<div style="text-align:center;padding:20px"><div style="font-size:36px;font-weight:700;color:#8b4513">'+data.avg_hours+'</div><div style="color:#8b7355;font-size:13px;margin-top:4px">平均课时（小时）</div></div>';
+    }
+    document.getElementById('avg-hours-result').innerHTML=html;
+    var btns=document.querySelectorAll('.tech-btn');
+    btns.forEach(function(b){
+      b.classList.toggle('active',b.dataset.tech===currentTech);
+    });
+  });
+}
+
+function initTechBtns(){
+  var techs=['浮雕','镂空','立体','综合'];
+  var html='';
+  techs.forEach(function(t){
+    html+='<button class="tech-btn'+(t===currentTech?' active':'')+'" data-tech="'+t+'" onclick="loadAvgHours(\''+t+'\')">'+t+'</button>';
+  });
+  document.getElementById('tech-btns').innerHTML=html;
+}
+
+document.querySelectorAll('.tab').forEach(function(tab){
+  tab.addEventListener('click',function(){
+    document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+    tab.classList.add('active');
+    document.getElementById('panel-'+tab.dataset.panel).classList.add('active');
+    if(tab.dataset.panel==='stats'){loadTop5();loadAvgHours();}
+  });
+});
+
+(function init(){
+  var today=new Date().toISOString().slice(0,10);
+  document.getElementById('c-date').value=today;
+  document.getElementById('a-date').value=today;
+  initTechBtns();
+  loadStudents();
+  loadCourses();
+  loadArtworks();
+})();
+</script>
+</body>
+</html>
